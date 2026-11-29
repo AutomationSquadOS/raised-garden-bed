@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="theme-color" content="#5aa9e6" />
+    <title>Arrows of the Covenant</title>
+  </head>
+  <body>
+    <div id="app"></div>
+    <div id="overlay" class="overlay">
+      <div class="card">
+        <h1>Arrows of the Covenant</h1>
+        <p class="sub">Build 1 · Training Range</p>
+        <div class="controls desktop-only">
+          <div><b>WASD</b> move · <b>Mouse</b> look · <b>Shift</b> run</div>
+          <div><b>Hold click</b> to draw · <b>release</b> to shoot</div>
+          <div><b>Q</b> bow / sling · <b>R</b> reset range · <b>M</b> mute · <b>Esc</b> pause</div>
+        </div>
+        <div class="controls touch-only">
+          <div><b>Left thumb</b> move · <b>Right thumb</b> drag to look</div>
+          <div><b>Hold 🏹</b> to draw · <b>let go</b> to shoot (drag it to aim)</div>
+          <div><b>⇄</b> bow / sling · <b>⟲</b> reset range</div>
+        </div>
+        <button id="startBtn" class="btn">Start</button>
+        <p class="hint" id="overlayHint"></p>
+      </div>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
