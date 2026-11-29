@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { flatten } from '../world/builder.js';
 
 const MAX = 300;
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _s = new THREE.Vector3(), _c = new THREE.Color();
@@ -7,8 +8,8 @@ const _e = new THREE.Euler();
 /** One InstancedMesh for every puff, splinter, shard and sparkle = 1 draw call. */
 export class Particles {
   constructor(scene) {
-    const geo = new THREE.OctahedronGeometry(1, 0);
-    const mat = new THREE.MeshLambertMaterial({ flatShading: true });
+    const geo = flatten(new THREE.OctahedronGeometry(1, 0));
+    const mat = new THREE.MeshLambertMaterial();
     this.mesh = new THREE.InstancedMesh(geo, mat, MAX);
     this.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     this.mesh.frustumCulled = false;

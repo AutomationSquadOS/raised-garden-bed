@@ -39,6 +39,7 @@ export class Hud {
     };
     this.meter = 0;
     this._shown = 0;
+    this.el.objective.addEventListener('pointerdown', (e) => { e.stopPropagation(); this.el.objective.classList.toggle('open'); });
   }
   show(on = true) { this.root.style.display = on ? '' : 'none'; }
 
@@ -55,8 +56,10 @@ export class Hud {
   }
   /** items: [{text, done}] */
   setObjective(title, items = []) {
-    this.el.objTitle.textContent = title;
-    this.el.objList.innerHTML = items.map((i) => `<li class="${i.done ? 'done' : ''}">${i.done ? '✔' : '○'} ${i.text}</li>`).join('');
+    const next = items.findIndex((i) => !i.done);
+    const done = items.filter((i) => i.done).length;
+    this.el.objTitle.innerHTML = `${title}${items.length ? ` <span class="obj-count">${done}/${items.length}</span>` : ''}`;
+    this.el.objList.innerHTML = items.map((i, k) => `<li class="${i.done ? 'done' : ''}${k === next ? ' next' : ''}">${i.done ? '✔' : '○'} ${i.text}</li>`).join('');
   }
   setCharge(c, charging, weapon) {
     this.el.ring.style.strokeDashoffset = C * (1 - c);

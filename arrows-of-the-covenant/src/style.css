@@ -9,7 +9,8 @@ html, body {
   font-family: var(--font); touch-action: none; user-select: none; -webkit-user-select: none;
   -webkit-touch-callout: none; overscroll-behavior: none;
 }
-#app, canvas { position: fixed; inset: 0; display: block; }
+#app { position: fixed; inset: 0; }
+canvas { position: fixed; inset: 0; display: block; width: 100% !important; height: 100% !important; }
 body.touch .desktop-only { display: none !important; }
 body.desktop .touch-only { display: none !important; }
 
@@ -57,6 +58,7 @@ body.desktop .touch-only { display: none !important; }
 .obj-title { font-weight: 800; font-size: 15px; margin-bottom: 4px; color: #ffe27a; }
 .obj-list { list-style: none; margin: 0; padding: 0; line-height: 1.55; }
 .obj-list li.done { opacity: .6; text-decoration: line-through; }
+.obj-count { color: #fff; font-weight: 700; font-size: .85em; opacity: .85; margin-left: 4px; }
 .stats { position: absolute; bottom: max(12px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); color: #fff; font-size: 13px; background: rgba(40, 25, 10, .35); padding: 5px 12px; border-radius: 999px; white-space: nowrap; }
 .weapon { position: absolute; bottom: max(12px, env(safe-area-inset-bottom)); right: 16px; color: #fff; font-weight: 800; font-size: 16px; background: rgba(40, 25, 10, .4); padding: 6px 12px; border-radius: 12px; }
 .key { display: inline-block; margin-left: 8px; padding: 0 6px; border: 2px solid #fff; border-radius: 6px; font-size: 12px; }
@@ -120,3 +122,28 @@ body.touch .stats { bottom: max(8px, env(safe-area-inset-bottom)); font-size: 12
   .fire-btn { width: 92px; height: 92px; }
   .toast { font-size: 14px; top: 26%; }
 }
+
+/* ---------- phones: compact HUD ---------- */
+/* Only the next goal shows; tap the panel to see the whole list. */
+@media (max-width: 760px), (max-height: 500px) {
+  .objective { pointer-events: auto; max-width: 52vw; }
+  .objective:not(.open) .obj-list li { display: none; }
+  .objective:not(.open) .obj-list li.next { display: block; }
+  .objective:not(.open) .obj-title::after { content: ' ▾'; color: #fff; opacity: .7; }
+  .stats { font-size: 11px; padding: 3px 10px; }
+}
+@media (max-height: 500px) {
+  .objective { top: max(8px, env(safe-area-inset-top)); left: max(10px, env(safe-area-inset-left)); max-width: 30vw; }
+  .meter { top: max(6px, env(safe-area-inset-top)); padding: 4px 10px; }
+  .meter-bar { width: min(30vw, 200px); height: 10px; }
+  body.touch .weapon { top: auto; bottom: max(8px, env(safe-area-inset-bottom)); right: auto; left: 50%; transform: translateX(calc(-50% - 130px)); font-size: 12px; padding: 3px 8px; }
+  .joy-zone { height: 62%; }
+  .joy-base { width: 104px; height: 104px; margin: -52px 0 0 -52px; left: 90px; top: calc(100% - 85px); }
+  .joy-knob { width: 46px; height: 46px; margin: -23px 0 0 -23px; }
+  .fire-btn { width: 84px; height: 84px; bottom: max(24px, env(safe-area-inset-bottom)); }
+  .fire-btn .ico { font-size: 30px; }
+  .swap-btn { width: 50px; height: 50px; font-size: 22px; right: max(124px, calc(env(safe-area-inset-right) + 100px)); bottom: max(30px, env(safe-area-inset-bottom)); }
+  .reset-btn { width: 42px; height: 42px; font-size: 18px; right: max(124px, calc(env(safe-area-inset-right) + 100px)); bottom: max(92px, calc(env(safe-area-inset-bottom) + 62px)); }
+  .toast { top: 18%; font-size: 13px; padding: 7px 12px; }
+}
+body.touch.portrait .stats { display: none; }

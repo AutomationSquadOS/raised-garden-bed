@@ -11,10 +11,10 @@ import { Hud } from './ui/hud.js';
 import { createTestRange } from './levels/testRange.js';
 
 // ---------- renderer ----------
-const isTouch = navigator.maxTouchPoints > 1;
+const isTouch = navigator.maxTouchPoints > 0 || matchMedia('(pointer: coarse)').matches;
 const renderer = new THREE.WebGLRenderer({ antialias: window.devicePixelRatio < 2, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, isTouch ? 1.75 : 2));
-renderer.setSize(innerWidth, innerHeight);
+renderer.setSize(innerWidth, innerHeight, false);
 renderer.autoClear = false;
 renderer.info.autoReset = false; // count draw calls across both passes
 document.getElementById('app').append(renderer.domElement);
@@ -63,6 +63,7 @@ function start() {
   paused = false;
   input.enable(true);
   if (input.mode !== 'touch') input.requestLock();
+  if (input.mode === 'touch' && innerHeight > innerWidth && innerWidth < 600) setTimeout(() => hud.toast('📱↻ Turn your phone sideways for the best view', 3500), 4500);
   setTimeout(() => {
     if (input.mode !== 'touch' && input.lockFailed) {
       hint.textContent = '';
@@ -121,14 +122,18 @@ function frame(now) {
 requestAnimationFrame(frame);
 
 // ---------- resize (incl. iOS address bar / rotation) ----------
+// The canvas is sized by CSS (fills the screen); we match the drawing buffer to it.
 function resize() {
-  const w = window.visualViewport?.width || innerWidth, h = window.visualViewport?.height || innerHeight;
-  renderer.setSize(w, h);
+  const c = renderer.domElement;
+  const w = c.clientWidth || innerWidth, h = c.clientHeight || innerHeight;
+  renderer.setSize(w, h, false);
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
+  document.body.classList.toggle('portrait', h > w);
 }
+resize();
+new ResizeObserver(resize).observe(renderer.domElement);
 addEventListener('resize', resize);
-window.visualViewport?.addEventListener('resize', resize);
 addEventListener('orientationchange', () => setTimeout(resize, 300));
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
 

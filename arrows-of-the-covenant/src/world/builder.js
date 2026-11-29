@@ -3,13 +3,24 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 // Shared materials: everything is vertex-coloured, so the whole static world
 // can be merged into a handful of meshes (= a handful of draw calls).
+// The faceted low-poly look comes from per-face normals baked into the geometry
+// (see flatten()), NOT material.flatShading: that computes normals from screen
+// derivatives, which breaks (renders black) on large triangles on 3x phone screens.
 export const MAT = {
-  lit: new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }),
+  lit: new THREE.MeshLambertMaterial({ vertexColors: true }),
   unlit: new THREE.MeshBasicMaterial({ vertexColors: true }),
 };
 
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler();
 const _p = new THREE.Vector3(), _s = new THREE.Vector3(), _c = new THREE.Color();
+
+/** Non-indexed copy with one normal per face (faceted look). */
+export function flatten(geometry) {
+  const g = geometry.index ? geometry.toNonIndexed() : geometry.clone();
+  g.deleteAttribute('normal');
+  g.computeVertexNormals(); // non-indexed -> face normals
+  return g;
+}
 
 /** Build a transform matrix from a simple {x,y,z,rx,ry,rz,s,sx,sy,sz} object. */
 export function trs(t = {}, out = new THREE.Matrix4()) {
@@ -41,9 +52,8 @@ export class MeshBuilder {
     this.base.copy(this._stack.pop());
   }
   add(geometry, color, t = {}, jitter = 0.04) {
-    const g = geometry.index ? geometry.toNonIndexed() : geometry.clone();
+    const g = flatten(geometry);
     for (const k of Object.keys(g.attributes)) if (k !== 'position' && k !== 'normal') g.deleteAttribute(k);
-    if (!g.attributes.normal) g.computeVertexNormals();
     g.applyMatrix4(_m.multiplyMatrices(this.base, trs(t)));
     _c.set(color);
     if (jitter) _c.offsetHSL(0, 0, (Math.random() - 0.5) * jitter);
